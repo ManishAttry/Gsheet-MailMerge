@@ -33,12 +33,12 @@ Features:
 
 ## Sheet layout (required)
 The sheet **must** have a header row (Row 1). Minimum required columns (case sensitive by default in script):
-
-- `EMAIL` — recipient email address. Can contain multiple comma-separated recipients.
-- `GENDER` — Recommend to use `Sir` or `Ma'am` only.
-- `COMPANY` — You can use any Name.
-- `SUBJECT` — optional: per-row subject. If empty, the draft's subject is used.
-- `DRAFT DATE` — status column written by the script (shows `Draft: <date>` or `Sent: <date>` or errors).
+- `SUBJECT` — Email subject for each row. If empty, the Gmail draft's subject is used.
+- `COMPANY` — Company name. Can be used as a dynamic merge field in your email template.
+- `GENDER` — Recipient greeting. Recommended values: `Sir` or `Ma'am`.
+- `EMAIL` — Recipient email address. Can contain multiple comma-separated recipients.
+- `STATUS` — Automatically updated by the script. Shows `Mailed`, or `No Email ID`.
+- `DRAFT DATE` — Automatically records the draft/sent date and time (e.g., `Draft: <date>` or `Sent: <date>`), or error details.
 
 Any additional columns can be used as merge placeholders in your Gmail draft body using `{{COLUMN_NAME}}`.
 
