@@ -14,8 +14,6 @@ Features:
 
 ## Demo screenshot
 ![ui-screenshot](https://github.com/user-attachments/assets/aa26be78-cc92-41a0-9bd5-e2bc98a594d5)
-<img width="2862" height="340" alt="{FEF9B09A-09CD-4DA5-926F-A1CF9AF15F3B}" src="https://github.com/user-attachments/assets/b2ee9187-c6f7-480a-805f-8cac780a29f9" />
-
 
 
 
@@ -45,5 +43,6 @@ The sheet **must** have a header row (Row 1). Minimum required columns (case sen
 Any additional columns can be used as merge placeholders in your Gmail draft body using `{{COLUMN_NAME}}`.
 
 **Example header row**:
-![GoogleSheet-screenshot](https://github.com/user-attachments/assets/497694d1-0e30-4fe1-bd5f-d3813b9492e3)
+<img width="2862" height="340" alt="{FEF9B09A-09CD-4DA5-926F-A1CF9AF15F3B}" src="https://github.com/user-attachments/assets/78c72755-e6c5-49e5-9c33-5343c09cd152" />
+
 
