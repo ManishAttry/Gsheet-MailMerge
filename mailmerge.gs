@@ -9,6 +9,7 @@
 // ====== CONFIG - edit these ======
 const RECIPIENT_COL   = "EMAIL";        // header name for recipient(s) (comma-separated allowed)
 const EMAIL_SENT_COL  = "DRAFT DATE";   // header name to record status/date
+const STATUS_COL      = "STATUS";
 const SUBJECT_COL     = "SUBJECT";      // header name for per-row subject (optional)
 const DRAFT_SUBJECT   = "TEST";         // default subject used to locate Gmail draft template
 const SCHEDULE_HOUR   = 9;              // default scheduled hour (24h)
@@ -21,11 +22,11 @@ function onOpen() {
   ui.createMenu('Mail Merge')
     .addSubMenu(ui.createMenu('All Rows')
       .addItem('📝 Draft Emails', 'draftAllEmails')
-      .addItem('📤 Send Emails Now', 'sendAllEmailsNow')
+      .addItem('🟢 Send Emails Now', 'sendAllEmailsNow')
       .addItem('⏰ Schedule Send (Tomorrow 9 AM)', 'scheduleAllEmailsTomorrow'))
     .addSubMenu(ui.createMenu('Selected Rows')
       .addItem('📝 Draft Selected Emails', 'draftSelectedEmails')
-      .addItem('📤 Send Selected Emails Now', 'sendSelectedEmailsNow')
+      .addItem('🟢 Send Selected Emails Now', 'sendSelectedEmailsNow')
       .addItem('⏰ Schedule Selected (Today)', 'scheduleSelectedEmailsToday')
       .addItem('⏰ Schedule Selected (Tomorrow)', 'scheduleSelectedEmailsTomorrow'))
     .addSeparator()
@@ -38,7 +39,7 @@ function onOpen() {
 // -------------------- All Rows --------------------
 
 function draftAllEmails() {
-  const subjectLine = Browser.inputBox("Draft Subject", "Made by ❤️ Manish Chaudhary", Browser.Buttons.OK_CANCEL);
+  const subjectLine = Browser.inputBox("Draft Subject", "Made by ❤️ Manish", Browser.Buttons.OK_CANCEL);
   if (subjectLine === "cancel" || subjectLine == "") return;
   processEmails(subjectLine, 'draft', null);
   SpreadsheetApp.getUi().alert('✅ Drafts created successfully!');
@@ -48,10 +49,10 @@ function sendAllEmailsNow() {
   const ui = SpreadsheetApp.getUi();
   const response = ui.alert('⚠️ Confirm Send', 'Are you sure you want to SEND emails to all unprocessed rows immediately?', ui.ButtonSet.YES_NO);
   if (response == ui.Button.YES) {
-    const subjectLine = Browser.inputBox("Draft Subject", "Made by ❤️ Manish Chaudhary", Browser.Buttons.OK_CANCEL);
+    const subjectLine = Browser.inputBox("Draft Subject", "Made by ❤️ Manish", Browser.Buttons.OK_CANCEL);
     if (subjectLine === "cancel" || subjectLine == "") return;
     processEmails(subjectLine, 'send', null);
-    ui.alert('✅ Emails sent successfully!');
+    ui.alert('🎉 Emails sent successfully!');
   }
 }
 
@@ -66,7 +67,7 @@ function scheduleAllEmailsTomorrow() {
 function draftSelectedEmails() {
   const selectedRows = getSelectedRowIndices();
   if (selectedRows.length === 0) { SpreadsheetApp.getUi().alert('⚠️ Please select at least one row to process.'); return; }
-  const subjectLine = Browser.inputBox("Draft Subject", "Made by ❤️ Manish Chaudhary", Browser.Buttons.OK_CANCEL);
+  const subjectLine = Browser.inputBox("Draft Subject", "Made by ❤️ Manish", Browser.Buttons.OK_CANCEL);
   if (subjectLine === "cancel" || subjectLine == "") return;
   processEmails(subjectLine, 'draft', selectedRows);
   SpreadsheetApp.getUi().alert(`✅ Drafts created for ${selectedRows.length} selected row(s)!`);
@@ -78,7 +79,7 @@ function sendSelectedEmailsNow() {
   const ui = SpreadsheetApp.getUi();
   const response = ui.alert('⚠️ Confirm Send', `Are you sure you want to SEND emails to ${selectedRows.length} selected row(s) immediately?`, ui.ButtonSet.YES_NO);
   if (response == ui.Button.YES) {
-    const subjectLine = Browser.inputBox("Draft Subject", "Made by ❤️ Manish Chaudhary", Browser.Buttons.OK_CANCEL);
+    const subjectLine = Browser.inputBox("Draft Subject", "Made by ❤️ Manish", Browser.Buttons.OK_CANCEL);
     if (subjectLine === "cancel" || subjectLine == "") return;
     processEmails(subjectLine, 'send', selectedRows);
     ui.alert(`✅ Emails sent to ${selectedRows.length} recipient(s)!`);
@@ -139,8 +140,10 @@ function processEmails(subjectLine, mode = 'draft', selectedRows = null) {
         let recipients = (row[RECIPIENT_COL] || "").split(",").map(e => e.trim()).filter(e => e.length > 0);
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         const invalids = recipients.filter(e => !emailRegex.test(e));
-        if (invalids.length > 0) { out.push([`Error: Invalid email(s) → "${invalids.join(", ")}"`]); return; }
-        if (recipients.length === 0) { out.push([`Error: No recipient found`]); return; }
+        if (invalids.length > 0) { out.push([`Error: Invalid email(s) → "${invalids.join(", ")}"`]); 
+        sheet.getRange(index + 2, heads.indexOf(STATUS_COL) + 1).setValue("Error");
+        return; }
+        if (recipients.length === 0) { out.push([`Error: No recipient found`]); sheet.getRange(index + 2, heads.indexOf(STATUS_COL) + 1).setValue("No Email ID"); return; }
 
         const recipientString = recipients.join(",");
         const msgObj = fillInTemplateFromObject_(emailTemplate.message, row);
@@ -160,6 +163,7 @@ function processEmails(subjectLine, mode = 'draft', selectedRows = null) {
         let thread;
         if (mode === 'send') {
           draftObj.send();
+          sheet.getRange(index + 2, heads.indexOf(STATUS_COL) + 1).setValue("Mailed");
           const searchResults = GmailApp.search(`to:${recipientString} subject:"${emailSubject}" newer_than:1d`);
           thread = searchResults.length ? searchResults[0] : null; // <--- FIXED HERE
         } else {
@@ -179,6 +183,7 @@ function processEmails(subjectLine, mode = 'draft', selectedRows = null) {
         out.push([ (mode === 'send' ? `Sent: ${new Date().toLocaleString()}` : `Draft: ${new Date().toLocaleString()}`) ]);
       } catch (e) {
         out.push([`Error: ${e.message}`]);
+        sheet.getRange(index + 2, heads.indexOf(STATUS_COL) + 1).setValue("Error");
       }
     } else {
       out.push([row[EMAIL_SENT_COL]]);
