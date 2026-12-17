@@ -14,6 +14,8 @@ Features:
 
 ## Demo screenshot
 ![ui-screenshot](https://github.com/user-attachments/assets/aa26be78-cc92-41a0-9bd5-e2bc98a594d5)
+<img width="2862" height="340" alt="{FEF9B09A-09CD-4DA5-926F-A1CF9AF15F3B}" src="https://github.com/user-attachments/assets/b2ee9187-c6f7-480a-805f-8cac780a29f9" />
+
 
 
 
