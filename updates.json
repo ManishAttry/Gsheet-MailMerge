@@ -1,0 +1,8 @@
+{
+  "latestVersion": "2.2.0",
+  "releaseNotes": "Sender and copy options scroll into view. The new Updates button lets you check for releases and see messages from Manish Kumar.",
+  "announcement": "",
+  "welcomeTitle": "Choose your message",
+  "welcomeText": "Pick a Gmail draft or write here to preview personalised emails.",
+  "helpTip": "Start with one row and send a test to yourself. Check the draft’s Cc before sending to everyone."
+}
